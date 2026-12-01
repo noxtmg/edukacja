@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ogólna Teoria Względności — Interaktywny Przewodnik</title>
+    <style>
+        :root {
+            --bg-main: #060913;
+            --bg-surface: #0f1629;
+            --bg-card: rgba(20, 29, 54, 0.78);
+            --border: rgba(99, 132, 255, 0.22);
+            --primary: #38bdf8;
+            --secondary: #818cf8;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Consolas', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        /* Wektorowe oznaczenia CSS */
+        .vec {
+            position: relative;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .vec::after {
+            content: "→";
+            position: absolute;
+            top: -0.68em;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.72em;
+            font-weight: normal;
+        }
+
+        /* Nawigacja i pasek postępu */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(6, 9, 19, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .progress-bar {
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            width: 0%;
+            transition: width 0.1s ease-out;
+        }
+
+        .nav-container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.4rem;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: color 0.2s, border-color 0.2s;
+            padding-bottom: 4px;
+            border-bottom: 2px solid transparent;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 1.4rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Hero Banner z animacją czasoprzestrzeni */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 1.5rem 4rem;
+            overflow: hidden;
+        }
+
+        #heroCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 15%, var(--bg-main) 92%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 820px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, #ffffff 30%, #93c5fd 70%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 660px;
+            margin-inline: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.85rem 1.7rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #060913;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 26px rgba(56, 189, 248, 0.5);
+        }
+
+        .btn-outline {
+            background: rgba(15, 22, 41, 0.8);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Wspólne style sekcji */
+        section:not(.hero) {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 5.5rem 1.5rem;
+        }
+
+        .section-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .section-tag {
+            color: var(--accent);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+            font-weight: 700;
+            margin-bottom: 0.7rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            max-width: 740px;
+        }
+
+        /* Animacja wejścia elementów */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Karty teoretyczne */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.75rem;
+            transition: transform 0.25s, border-color 0.25s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.6rem;
+            color: #fff;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .equation-box {
+            margin-top: 2rem;
+            background: linear-gradient(135deg, rgba(15, 22, 41, 0.95), rgba(30, 41, 75, 0.7));
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            border-radius: 14px;
+            padding: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .equation-formula {
+            font-family: 'Times New Roman', serif;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            color: var(--primary);
+            letter-spacing: 1px;
+            background: rgba(6, 9, 19, 0.6);
+            padding: 0.8rem 1.4rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        /* Rozwijane pojęcia i wzory (Akordeon) */
+        .accordion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .accordion-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.25s;
+        }
+
+        .accordion-item.open {
+            border-color: var(--primary);
+        }
+
+        .accordion-header {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-size: 1.08rem;
+            font-weight: 600;
+            gap: 1rem;
+        }
+
+        .accordion-header:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .acc-badge {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--primary);
+            background: rgba(56, 189, 248, 0.12);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            margin-right: 0.6rem;
+        }
+
+        .acc-icon {
+            font-size: 1.3rem;
+            color: var(--primary);
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .accordion-item.open .acc-icon {
+            transform: rotate(45deg);
+            color: var(--accent);
+        }
+
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .accordion-content {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            border-top: 1px solid rgba(99, 132, 255, 0.12);
+            color: var(--text-muted);
+            font-size: 0.96rem;
+        }
+
+        .accordion-content p {
+            margin-top: 0.9rem;
+        }
+
+        .formula-highlight {
+            margin: 1rem 0;
+            padding: 0.9rem 1.2rem;
+            background: rgba(6, 9, 19, 0.75);
+            border-left: 3px solid var(--accent);
+            border-radius: 6px;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.25rem;
+            color: #fff;
+            overflow-x: auto;
+        }
+
+        .formula-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.86rem;
+            background: rgba(15, 22, 41, 0.6);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+        }
+
+        /* Panele symulacji */
+        .sim-wrapper {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 1.5rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #040711;
+        }
+
+        .canvas-container canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 22, 41, 0.92);
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot-ind {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .sim-controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.1rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .control-val {
+            color: var(--primary);
+            font-family: var(--font-mono);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary);
+            cursor: pointer;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 4px;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.65rem 0.5rem;
+            font-size: 0.88rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: #1e293b;
+            color: var(--text-main);
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .btn-sm:hover {
+            background: #334155;
+        }
+
+        .btn-sm.active-btn {
+            background: var(--primary);
+            color: #060913;
+            border-color: var(--primary);
+        }
+
+        .telemetry {
+            background: rgba(6, 9, 19, 0.65);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .tel-item span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .tel-item strong {
+            font-family: var(--font-mono);
+            color: #fff;
+            font-size: 0.95rem;
+        }
+
+        /* Sekcja dylatacji czasu */
+        .dilation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 1.5rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .clock-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .clock-card {
+            background: rgba(6, 9, 19, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .clock-card h4 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .clock-time {
+            font-family: var(--font-mono);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .clock-card.ship .clock-time {
+            color: var(--accent);
+        }
+
+        /* Stopka */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background: #040711;
+        }
+
+        /* Responsywność (Mobile & Tablet) */
+        @media (max-width: 920px) {
+            .sim-wrapper, .dilation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            nav ul {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(6, 9, 19, 0.98);
+                border-bottom: 1px solid var(--border);
+                padding: 1.2rem 1.5rem;
+                gap: 1rem;
+            }
+
+            nav ul.open {
+                display: flex;
+            }
+
+            section:not(.hero) {
+                padding: 4rem 1.1rem;
+            }
+
+            .equation-box {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nawigacja -->
+    <header>
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="nav-container">
+            <a href="#hero" class="logo">
+                <span class="logo-dot"></span>
+                <span>OTW // Czasoprzestrzeń</span>
+            </a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Otwórz menu">&#9776;</button>
+            <nav>
+                <ul id="navMenu">
+                    <li><a href="#teoria" class="nav-link">Fundamenty</a></li>
+                    <li><a href="#pojecia" class="nav-link">Pojęcia i Wzory</a></li>
+                    <li><a href="#orbity" class="nav-link">Orbity</a></li>
+                    <li><a href="#fale" class="nav-link">Fale Grawitacyjne</a></li>
+                    <li><a href="#czarna-dziura" class="nav-link">Czarna Dziura</a></li>
+                    <li><a href="#dylatacja" class="nav-link">Dylatacja</a></li>
+                    <li><a href="#soczewkowanie" class="nav-link">Soczewkowanie</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Sekcja powitalna z interaktywną animacją siatki czasoprzestrzeni -->
+    <section class="hero" id="hero">
+        <canvas id="heroCanvas"></canvas>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="badge">Fizyka Teoretyczna &bull; Albert Einstein (1915)</span>
+            <h1>Ogólna Teoria Względności</h1>
+            <p>
+                Grawitacja nie jest niewidzialną siłą przyciągania, lecz geometrią samego wszechświata. 
+                Przesuń kursor lub dotknij ekranu, aby zobaczyć, jak masa zakrzywia tkankę czasoprzestrzeni.
+            </p>
+            <div class="hero-buttons">
+                <a href="#orbity" class="btn btn-primary">Uruchom symulację</a>
+                <a href="#pojecia" class="btn btn-outline">Wzory i pojęcia</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja 1: Fundamenty teoretyczne -->
+    <section id="teoria" class="reveal">
+        <div class="section-header">
+            <span class="section-tag">01 // Geometria Wszechświata</span>
+            <h2>Jak masa mówi czasoprzestrzeni, jak ma się zakrzywiać?</h2>
+            <p>
+                W mechanice klasycznej Newtona przestrzeń i czas są sztywną, niezmienną sceną. 
+                Einstein zastąpił ten obraz dynamiczną czterowymiarową czasoprzestrzenią.
+            </p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card">
+                <span class="card-icon">&#9878;</span>
+                <h3>Zasada równoważności</h3>
+                <p>
+                    Nie da się odróżnić przebywania w jednorodnym polu grawitacyjnym od ruchu z jednostajnym przyspieszeniem w pustej przestrzeni. Swobodny spadek to stan nieważkości.
+                </p>
+            </div>
+            <div class="card">
+                <span class="card-icon">&#127760;</span>
+                <h3>Krzywizna i linie geodezyjne</h3>
+                <p>
+                    Planety oraz promienie światła poruszają się po najprostszych możliwych ścieżkach (geodezyjnych) w zakrzywionej czasoprzestrzeni wokół masywnych obiektów.
+                </p>
+            </div>
+            <div class="card">
+                <span class="card-icon">&#9203;</span>
+                <h3>Grawitacyjna dylatacja czasu</h3>
+                <p>
+                    Im bliżej masywnego obiektu znajduje się zegar, tym wolniej płynie dla niego czas względem odległego obserwatora. Efekt ten uwzględniają satelity GPS.
+                </p>
+            </div>
+        </div>
+
+        <div class="equation-box">
+            <div>
+                <h3 style="margin-bottom: 0.3rem;">Równania pola Einsteina</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 560px;">
+                    Lewa strona opisuje geometrię (krzywiznę) czasoprzestrzeni, natomiast prawa strona reprezentuje rozkład materii i energii, które tę krzywiznę wywołują.
+                </p>
+            </div>
+            <div class="equation-formula">
+                G<sub>&mu;&nu;</sub> + &Lambda;g<sub>&mu;&nu;</sub> = (8&pi;G / c<sup>4</sup>) T<sub>&mu;&nu;</sub>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja 2: Rozwijane pojęcia i wzory -->
+    <section id="pojecia" class="reveal">
+        <div class="section-header">
+            <span class="section-tag">02 // Kompendium Matematyczne</span>
+            <h2>Kluczowe pojęcia i wzory (kliknij, aby rozwinąć)</h2>
+            <p>
+                Rozwiń wybrane zagadnienia, aby poznać aparat matematyczny Ogólnej Teorii Względności oraz konkretne przykłady fizyczne.
+            </p>
+        </div>
+
+        <div class="accordion-list">
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span><span class="acc-badge">WZÓR 01</span> Tensor metryczny i interwał czasoprzestrzenny (ds&sup2;)</span>
+                    <span class="acc-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <div class="accordion-content">
+                        <p>
+                            W zakrzywionej czasoprzestrzeni odległość między dwoma nieskończenie bliskimi zdarzeniami nie jest dana zwykłym twierdzeniem Pitagorasa. Opisuje ją <strong>metryka Schwarzschilda</strong> (dla sferycznie symetrycznej, nieobracającej się masy):
+                        </p>
+                        <div class="formula-highlight">
+                            ds<sup>2</sup> = -(1 - R<sub>s</sub>/r) c<sup>2</sup> dt<sup>2</sup> + (1 - R<sub>s</sub>/r)<sup>-1</sup> dr<sup>2</sup> + r<sup>2</sup>(d&theta;<sup>2</sup> + sin<sup>2</sup>&theta; d&phi;<sup>2</sup>)
+                        </div>
+                        <div class="formula-legend">
+                            <div><strong>ds&sup2;</strong> – niezmienniczy interwał czasoprzestrzenny</div>
+                            <div><strong>R<sub>s</sub></strong> – promień Schwarzschilda</div>
+                            <div><strong>r, &theta;, &phi;</strong> – współrzędne sferyczne</div>
+                            <div><strong>t</strong> – czas mierzony przez odległego obserwatora</div>
+                        </div>
+                        <p>
+                            Zauważ, że gdy promień <em>r</em> zbliża się do <em>R<sub>s</sub></em>, człon przy <em>dt&sup2;</em> dąży do zera (zatrzymanie czasu dla obserwatora z zewnątrz), a człon przy <em>dr&sup2;</em> dąży do nieskończoności.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span><span class="acc-badge">WZÓR 02</span> Promień Schwarzschilda i Horyzont Zdarzeń</span>
+                    <span class="acc-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <div class="accordion-content">
+                        <p>
+                            Promień Schwarzschilda wyznacza granicę (horyzont zdarzeń), wewnątrz której prędkość ucieczki przekracza prędkość światła w próżni <em>c</em>. Żadna informacja ani materia nie może wydostać się zza tej granicy.
+                        </p>
+                        <div class="formula-highlight">
+                            R<sub>s</sub> = 2GM / c<sup>2</sup>
+                        </div>
+                        <div class="formula-legend">
+                            <div><strong>G</strong> = 6.674 &times; 10<sup>-11</sup> N&middot;m&sup2;/kg&sup2; (stała grawitacji)</div>
+                            <div><strong>M</strong> – masa obiektu [kg]</div>
+                            <div><strong>c</strong> = 299 792 458 m/s (prędkość światła)</div>
+                        </div>
+                        <p>
+                            <strong>Przykład:</strong> Dla Słońca (M &approx; 2 &times; 10<sup>30</sup> kg) promień Schwarzschilda wynosi zaledwie <strong>2,95 km</strong>, natomiast dla Ziemi wynosi zaledwie <strong>8,87 mm</strong> (wielkość szklanej kulki).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span><span class="acc-badge">WZÓR 03</span> Precesja peryhelium orbity (anomalia Merkurego)</span>
+                    <span class="acc-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <div class="accordion-content">
+                        <p>
+                            W teorii Newtona samotna planeta porusza się po zamkniętej elipsie. W OTW krzywizna przestrzeni w pobliżu Słońca powoduje, że elipsa powoli się obraca (oś wielka wykonuje precesję) z każdym okrążeniem o kąt:
+                        </p>
+                        <div class="formula-highlight">
+                            &Delta;&phi; = 6&pi;GM / (c<sup>2</sup> a (1 - e<sup>2</sup>))
+                        </div>
+                        <div class="formula-legend">
+                            <div><strong>&Delta;&phi;</strong> – przesunięcie peryhelium na jeden obieg [rad]</div>
+                            <div><strong>a</strong> – półoś wielka orbity</div>
+                            <div><strong>e</strong> – mimośród (spłaszczenie) orbity</div>
+                        </div>
+                        <p>
+                            Dla Merkurego wzór ten daje dokładnie brakujące <strong>43 sekundy kątowe na stulecie</strong>, których nie potrafiła wyjaśnić fizyka klasyczna – był to pierwszy historyczny triumf OTW.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span><span class="acc-badge">WZÓR 04</span> Grawitacyjne przesunięcie ku czerwieni (Redshift)</span>
+                    <span class="acc-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <div class="accordion-content">
+                        <p>
+                            Foton wydostający się ze studni grawitacyjnej traci energię, co objawia się nie spadkiem jego prędkości (ta zawsze wynosi <em>c</em>), lecz wydłużeniem fali elektromagnetycznej i spadkiem częstotliwości:
+                        </p>
+                        <div class="formula-highlight">
+                            z = (&lambda;<sub>obs</sub> - &lambda;<sub>em</sub>) / &lambda;<sub>em</sub> = (1 - R<sub>s</sub>/r)<sup>-1/2</sup> - 1
+                        </div>
+                        <div class="formula-legend">
+                            <div><strong>&lambda;<sub>em</sub></strong> – długość fali w momencie emisji</div>
+                            <div><strong>&lambda;<sub>obs</sub></strong> – długość fali odebranej przez obserwatora</div>
+                            <div><strong>z</strong> – parametr przesunięcia ku czerwieni</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span><span class="acc-badge">WZÓR 05</span> Soczewkowanie grawitacyjne i Promień Einsteina</span>
+                    <span class="acc-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <div class="accordion-content">
+                        <p>
+                            Promień światła mijający masywny obiekt w odległości <em>b</em> ulega ugięciu o kąt dwukrotnie większy niż przewidywała teoria Newtona. Gdy źródło, soczewka i obserwator leżą w jednej linii, powstaje Pierścień Einsteina o promieniu kątowym:
+                        </p>
+                        <div class="formula-highlight">
+                            &alpha; = 4GM / (c<sup>2</sup> b) &nbsp;&nbsp;|&nbsp;&nbsp; &theta;<sub>E</sub> = &radic;[ (4GM / c<sup>2</sup>) &middot; (D<sub>LS</sub> / (D<sub>L</sub> D<sub>S</sub>)) ]
+                        </div>
+                        <div class="formula-legend">
+                            <div><strong>&alpha;</strong> – całkowity kąt ugięcia promienia światła</div>
+                            <div><strong>b</strong> – parametr zderzenia (minimalna odległość)</div>
+                            <div><strong>D<sub>L</sub>, D<sub>S</sub>, D<sub>LS</sub></strong> – odległości kątowe obserwator-soczewka-źródło</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span><span class="acc-badge">WZÓR 06</span> Fale grawitacyjne i wzór kwadrupolowy</span>
+                    <span class="acc-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <div class="accordion-content">
+                        <p>
+                            Przyspieszające masy (np. układ podwójny czarnych dziur) wypromieniowują energię w postaci poprzecznych zmarszczek samej czasoprzestrzeni, rozchodzących się z prędkością światła <em>c</em>. Względne odkształcenie przestrzeni (<em>strain</em>) wynosi:
+                        </p>
+                        <div class="formula-highlight">
+                            h &approx; (2G / c<sup>4</sup> r) &middot; (d<sup>2</sup>Q / dt<sup>2</sup>)
+                        </div>
+                        <div class="formula-legend">
+                            <div><strong>h = &Delta;L / L</strong> – względna zmiana długości ramion detektora</div>
+                            <div><strong>Q</strong> – moment kwadrupolowy rozkładu masy</div>
+                            <div><strong>r</strong> – odległość od źródła fal do Ziemi</div>
+                        </div>
+                        <p>
+                            Ze względu na czynnik <em>G/c<sup>4</sup> &approx; 8.26 &times; 10<sup>-45</sup></em> czasoprzestrzeń jest niezwykle „sztywna” – nawet zderzenie dwóch czarnych dziur wywołuje na Ziemi odkształcenie rzędu <strong>h &approx; 10<sup>-21</sup></strong> (zmiana długości 4-kilometrowego ramienia LIGO o ułamek średnicy protonu).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja 3: Interaktywna symulacja orbity i studni grawitacyjnej -->
+    <section id="orbity" class="reveal">
+        <div class="section-header">
+            <span class="section-tag">03 // Symulacja I: Mechanika Orbitalna</span>
+            <h2>Precesja relatywistyczna w zakrzywionej czasoprzestrzeni</h2>
+            <p>
+                Zmieniaj masę gwiazdy, prędkość sondy oraz udział poprawki relatywistycznej OTW, aby zobaczyć, jak eliptyczna orbita zaczyna obracać się w przestrzeni (tworząc charakterystyczną rozetę).
+            </p>
+        </div>
+
+        <div class="sim-wrapper">
+            <div class="canvas-container">
+                <canvas id="orbitCanvas" width="720" height="460"></canvas>
+                <div class="legend-bar">
+                    <div class="legend-item"><span class="dot-ind" style="background:#38bdf8;"></span> Wektor prędkości (<span class="vec">v</span>)</div>
+                    <div class="legend-item"><span class="dot-ind" style="background:#ef4444;"></span> Przyspieszenie grawitacyjne (<span class="vec">a</span>)</div>
+                    <div class="legend-item"><span class="dot-ind" style="background:#f59e0b;"></span> Promień Schwarzschilda (R<sub>s</sub>)</div>
+                </div>
+            </div>
+
+            <div class="sim-controls">
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="massSlider">Masa gwiazdy (M)</label>
+                        <span class="control-val"><span id="massVal">1.5</span> M<sub>&#9737;</sub></span>
+                    </div>
+                    <input type="range" id="massSlider" min="0.5" max="4.0" step="0.1" value="1.5">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="velSlider">Prędkość styczna (v<sub>0</sub>)</label>
+                        <span class="control-val"><span id="velVal">0.84</span> v<sub>orb</sub></span>
+                    </div>
+                    <input type="range" id="velSlider" min="0.5" max="1.45" step="0.01" value="0.84">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="relSlider">Poprawka OTW (precesja)</label>
+                        <span class="control-val"><span id="relVal">75</span>%</span>
+                    </div>
+                    <input type="range" id="relSlider" min="0" max="100" step="5" value="75">
+                </div>
+
+                <div style="display:flex; gap:12px; font-size:0.88rem; color:var(--text-muted);">
+                    <label style="cursor:pointer;"><input type="checkbox" id="showVectors" checked> Pokaż wektory (<span class="vec">v</span>, <span class="vec">a</span>)</label>
+                    <label style="cursor:pointer;"><input type="checkbox" id="showGrid" checked> Siatka krzywizny</label>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-sm active-btn" id="orbitStart">Start / Wznów</button>
+                    <button class="btn-sm" id="orbitPause">Pauza</button>
+                    <button class="btn-sm" id="orbitReset">Resetuj</button>
+                </div>
+
+                <div class="telemetry">
+                    <div class="tel-item">
+                        <span>Odległość od centrum (r)</span>
+                        <strong id="telDist">150.0 mln km</strong>
+                    </div>
+                    <div class="tel-item">
+                        <span>Prędkość chwilowa (v)</span>
+                        <strong id="telSpeed">29.8 km/s</strong>
+                    </div>
+                    <div class="tel-item">
+                        <span>Promień Schwarzschilda</span>
+                        <strong id="telRs">4.43 km</strong>
+                    </div>
+                    <div class="tel-item">
+                        <span>Status orbity</span>
+                        <strong id="telStatus" style="color:var(--success);">Stabilna</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja 4: Spektakularna symulacja Fali Grawitacyjnych (LIGO) -->
+    <section id="fale" class="reveal">
+        <div class="section-header">
+            <span class="section-tag">04 // Symulacja II: Zderzenie Czarnych Dzier (LIGO)</span>
+            <h2>Fale grawitacyjne i sygnał „Chirp”</h2>
+            <p>
+                Obserwuj układ podwójny czarnych dziur tracących energię przez emisję fal grawitacyjnych. W miarę zbliżania się obiektów rośnie częstotliwość i amplituda zmarszczek czasoprzestrzeni, aż do momentu zderzenia (<em>merger</em>) i wygaszenia (<em>ringdown</em>).
+            </p>
+        </div>
+
+        <div class="sim-wrapper">
+            <div class="canvas-container">
+                <canvas id="gwCanvas" width="720" height="470"></canvas>
+                <div class="legend-bar">
+                    <div class="legend-item"><span class="dot-ind" style="background:#38bdf8;"></span> Zmarszczki czasoprzestrzeni (h<sub>+</sub>)</div>
+                    <div class="legend-item"><span class="dot-ind" style="background:#f59e0b;"></span> Wykres interferometru LIGO (sygnał Chirp)</div>
+                </div>
+            </div>
+
+            <div class="sim-controls">
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="bh1Slider">Masa Czarnej Dziury 1 (M<sub>1</sub>)</label>
+                        <span class="control-val"><span id="bh1Val">36</span> M<sub>&#9737;</sub></span>
+                    </div>
+                    <input type="range" id="bh1Slider" min="10" max="60" step="1" value="36">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="bh2Slider">Masa Czarnej Dziury 2 (M<sub>2</sub>)</label>
+                        <span class="control-val"><span id="bh2Val">29</span> M<sub>&#9737;</sub></span>
+                    </div>
+                    <input type="range" id="bh2Slider" min="10" max="60" step="1" value="29">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="gwSpeedSlider">Tempo emisji energii</label>
+                        <span class="control-val"><span id="gwSpeedVal">1.0</span>x</span>
+                    </div>
+                    <input type="range" id="gwSpeedSlider" min="0.4" max="2.2" step="0.1" value="1.0">
+                </div>
+
+                <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
+                    <button class="btn-sm active-btn" id="gwReplay">Nowa kolizja (Restart)</button>
+                    <button class="btn-sm" id="gwPause">Pauza / Wznów</button>
+                </div>
+
+                <div class="telemetry">
+                    <div class="tel-item">
+                        <span>Faza zjawiska</span>
+                        <strong id="gwPhase" style="color:var(--primary);">Zacieśnianie (Inspiral)</strong>
+                    </div>
+                    <div class="tel-item">
+                        <span>Częstotliwość fali (f)</span>
+                        <strong id="gwFreq">35 Hz</strong>
+                    </div>
+                    <div class="tel-item">
+                        <span>Masa końcowa</span>
+                        <strong id="gwFinalMass">62.0 M<sub>&#9737;</sub></strong>
+                    </div>
+                    <div class="tel-item">
+                        <span>Energia wypromieniowana</span>
+                        <strong id="gwEnergy" style="color:var(--accent);">3.0 M<sub>&#9737;</sub>c&sup2;</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja 5: Relatywistyczna Czarna Dziura z Dyskiem Akrecyjnym -->
+    <section id="czarna-dziura" class="reveal">
+        <div class="section-header">
+            <span class="section-tag">05 // Symulacja III: Optyka Relatywistyczna</span>
+            <h2>Czarna dziura i zakrzywiony dysk akrecyjny</h2>
+            <p>
+                Silna grawitacja wokół czarnej dziury zakrzywia promienie światła pochodzące z tylnej części dysku akrecyjnego tak mocno, że widzimy je jednocześnie <strong>nad</strong> oraz <strong>pod</strong> cieniem horyzontu zdarzeń (efekt znany z obserwacji Teleskopu Horyzontu Zdarzeń EHT).
+            </p>
+        </div>
+
+        <div class="sim-wrapper">
+            <div class="canvas-container">
+                <canvas id="bhCanvas" width="720" height="420"></canvas>
+                <div class="legend-bar">
+                    <div class="legend-item"><span class="dot-ind" style="background:#000; border:1px solid #f59e0b;"></span> Cień horyzontu zdarzeń i sfera fotonowa</div>
+                    <div class="legend-item"><span class="dot-ind" style="background:#f59e0b;"></span> Efekt Dopplera (pojaśnienie zbliżającej się plazmy)</div>
+                </div>
+            </div>
+
+            <div class="sim-controls" style="justify-content:center;">
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="bhTiltSlider">Kąt nachylenia obserwatora</label>
+                        <span class="control-val"><span id="bhTiltVal">14</span>&deg;</span>
+                    </div>
+                    <input type="range" id="bhTiltSlider" min="2" max="45" step="1" value="14">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="bhSpinSlider">Prędkość rotacji dysku</label>
+                        <span class="control-val"><span id="bhSpinVal">1.2</span>x</span>
+                    </div>
+                    <input type="range" id="bhSpinSlider" min="0" max="3.0" step="0.1" value="1.2">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="bhDopplerSlider">Relatywistyczny efekt Dopplera</label>
+                        <span class="control-val"><span id="bhDopplerVal">80</span>%</span>
+                    </div>
+                    <input type="range" id="bhDopplerSlider" min="0" max="100" step="5" value="80">
+                </div>
+
+                <p style="font-size:0.88rem; color:var(--text-muted); background:rgba(6,9,19,0.55); padding:0.9rem; border-radius:10px; border:1px solid var(--border);">
+                    <strong>Zjawisko fizyczne:</strong> Lewa strona dysku zbliża się do obserwatora z relatywistyczną prędkością, dlatego ulega silnemu pojaśnieniu (<em>relativistic beaming</em>).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja 6: Dylatacja czasu -->
+    <section id="dylatacja" class="reveal">
+        <div class="section-header">
+            <span class="section-tag">06 // Symulacja IV: Względność Czasu</span>
+            <h2>Grawitacyjna dylatacja czasu</h2>
+            <p>
+                Zgodnie ze wzorem <em>t<sub>0</sub> = t<sub>f</sub> &radic;(1 - R<sub>s</sub>/r)</em>, czas płynie wolniej w silniejszym polu grawitacyjnym. Zbliż statek kosmiczny do horyzontu zdarzeń czarnej dziury, aby zobaczyć różnicę na żywo.
+            </p>
+        </div>
+
+        <div class="dilation-grid">
+            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:1.2rem;">
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="distRsSlider">Odległość od czarnej dziury (r / R<sub>s</sub>)</label>
+                        <span class="control-val"><span id="distRsVal">2.50</span> R<sub>s</sub></span>
+                    </div>
+                    <input type="range" id="distRsSlider" min="1.05" max="15.0" step="0.05" value="2.50">
+                </div>
+
+                <div class="card" style="padding:1.2rem; background:rgba(6,9,19,0.5);">
+                    <div style="font-size:0.85rem; color:var(--text-muted);">Współczynnik upływu czasu (&tau; / t):</div>
+                    <div style="font-size:1.8rem; font-weight:800; color:var(--accent); font-family:var(--font-mono);" id="dilationFactor">0.7746</div>
+                    <p style="font-size:0.88rem; margin-top:0.4rem;" id="dilationDesc">
+                        1 godzina na pokładzie statku odpowiada 1 godz. 17 min na Ziemi.
+                    </p>
+                </div>
+
+                <div class="clock-comparison">
+                    <div class="clock-card">
+                        <h4>Zegar na Ziemi (daleko)</h4>
+                        <div class="clock-time" id="earthClock">00:00.0</div>
+                    </div>
+                    <div class="clock-card ship">
+                        <h4>Zegar przy czarnej dziurze</h4>
+                        <div class="clock-time" id="shipClock">00:00.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="dilationCanvas" width="620" height="330"></canvas>
+                <div class="legend-bar">
+                    <span>Wykres czynnika spowolnienia czasu w funkcji odległości od horyzontu zdarzeń (R<sub>s</sub>)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja 7: Soczewkowanie grawitacyjne -->
+    <section id="soczewkowanie" class="reveal">
+        <div class="section-header">
+            <span class="section-tag">07 // Symulacja V: Kosmiczny Teleskop</span>
+            <h2>Soczewkowanie grawitacyjne i Pierścień Einsteina</h2>
+            <p>
+                Światło nie ma masy spoczynkowej, ale porusza się przez zakrzywioną przestrzeń. Masywna galaktyka na pierwszym planie potrafi ugiąć promienie odległego kwazara, tworząc wielokrotne obrazy lub pełny pierścień.
+            </p>
+        </div>
+
+        <div class="sim-wrapper">
+            <div class="canvas-container">
+                <canvas id="lensCanvas" width="720" height="380"></canvas>
+            </div>
+            <div class="sim-controls" style="justify-content:center;">
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="lensMassSlider">Masa galaktyki-soczewki</label>
+                        <span class="control-val"><span id="lensMassVal">65</span>%</span>
+                    </div>
+                    <input type="range" id="lensMassSlider" min="0" max="100" step="1" value="65">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <label for="lensOffsetSlider">Współosiowość źródła światła</label>
+                        <span class="control-val"><span id="lensOffsetVal">12</span> px</span>
+                    </div>
+                    <input type="range" id="lensOffsetSlider" min="0" max="90" step="1" value="12">
+                </div>
+
+                <p style="font-size:0.9rem; color:var(--text-muted); background:rgba(6,9,19,0.5); padding:1rem; border-radius:10px; border:1px solid var(--border);">
+                    <strong>Wskazówka:</strong> Ustaw współosiowość na <strong>0 px</strong> i zwiększ masę galaktyki, aby uzyskać idealny, symetryczny <em>Pierścień Einsteina</em>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Projekt edukacyjny: <strong>Ogólna Teoria Względności</strong> &bull; Repozytorium <code>edukacja</code></p>
+    </footer>
+
+    <script>
+        /* =========================================================
+           1. NAWIGACJA, PASEK POSTĘPU, AKORDEON I ANIMACJE SCROLLA
+           ========================================================= */
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const progressBar = document.getElementById('progressBar');
+
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('open');
+        });
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => navMenu.classList.remove('open'));
+        });
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            progressBar.style.width = progress + '%';
+
+            const sections = document.querySelectorAll('section[id]');
+            let currentId = '';
+            sections.forEach(sec => {
+                const top = sec.offsetTop - 150;
+                if (scrollTop >= top) currentId = sec.getAttribute('id');
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + currentId) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // IntersectionObserver
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // Akordeon pojęć i wzorów
+        document.querySelectorAll('.accordion-header').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = btn.parentElement;
+                const body = item.querySelector('.accordion-body');
+                const isOpen = item.classList.contains('open');
+
+                // Zamknij inne otwarte elementy (opcjonalne - zachowuje porządek)
+                document.querySelectorAll('.accordion-item.open').forEach(openItem => {
+                    if (openItem !== item) {
+                        openItem.classList.remove('open');
+                        openItem.querySelector('.accordion-body').style.maxHeight = null;
+                    }
+                });
+
+                if (isOpen) {
+                    item.classList.remove('open');
+                    body.style.maxHeight = null;
+                } else {
+                    item.classList.add('open');
+                    body.style.maxHeight = body.scrollHeight + 'px';
+                }
+            });
+        });
+
+        /* =========================================================
+           2. HERO BANNER: PŁYNNA SIATKA CZASOPRZESTRZENI
+           (Podpięta pod całą sekcję .hero, nie traci kursora na tekście)
+           ========================================================= */
+        const heroSection = document.getElementById('hero');
+        const heroCanvas = document.getElementById('heroCanvas');
+        const hCtx = heroCanvas.getContext('2d');
+        let hWidth, hHeight;
+
+        let pointer = { x: 0, y: 0, active: false };
+        let currentMass = { x: 0, y: 0, initialized: false };
+        let autoAngle = 0;
+
+        function resizeHero() {
+            hWidth = heroCanvas.width = heroSection.offsetWidth;
+            hHeight = heroCanvas.height = heroSection.offsetHeight;
+            if (!currentMass.initialized) {
+                currentMass.x = hWidth / 2;
+                currentMass.y = hHeight / 2;
+                currentMass.initialized = true;
+            }
+        }
+        window.addEventListener('resize', resizeHero);
+        resizeHero();
+
+        // Nasłuchujemy na całej sekcji .hero, więc tekst i przyciski nie przerywają śledzenia!
+        heroSection.addEventListener('mousemove', e => {
+            const rect = heroSection.getBoundingClientRect();
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+            pointer.active = true;
+        });
+
+        heroSection.addEventListener('touchmove', e => {
+            if (e.touches.length > 0) {
+                const rect = heroSection.getBoundingClientRect();
+                pointer.x = e.touches[0].clientX - rect.left;
+                pointer.y = e.touches[0].clientY - rect.top;
+                pointer.active = true;
+            }
+        }, { passive: true });
+
+        heroSection.addEventListener('mouseleave', () => {
+            pointer.active = false;
+        });
+
+        function animateHero() {
+            hCtx.clearRect(0, 0, hWidth, hHeight);
+            autoAngle += 0.012;
+
+            // Cel zakrzywienia: kursor (gdy jest w obrębie banera) lub łagodna orbita
+            const targetX = pointer.active ? pointer.x : hWidth / 2 + Math.cos(autoAngle) * (hWidth * 0.18);
+            const targetY = pointer.active ? pointer.y : hHeight / 2 + Math.sin(autoAngle * 0.8) * (hHeight * 0.14);
+
+            // Płynna interpolacja (lerp), dzięki czemu przejścia są miękkie i bez szarpnięć
+            const ease = pointer.active ? 0.12 : 0.04;
+            currentMass.x += (targetX - currentMass.x) * ease;
+            currentMass.y += (targetY - currentMass.y) * ease;
+
+            const massX = currentMass.x;
+            const massY = currentMass.y;
+
+            const spacing = 36;
+            const cols = Math.ceil(hWidth / spacing) + 2;
+            const rows = Math.ceil(hHeight / spacing) + 2;
+
+            function distort(x, y) {
+                const dx = massX - x;
+                const dy = massY - y;
+                const dist = Math.hypot(dx, dy);
+                const pull = 3800 / (dist + 65);
+                return {
+                    x: x + (dx / (dist + 1)) * Math.min(pull, dist * 0.75),
+                    y: y + (dy / (dist + 1)) * Math.min(pull, dist * 0.75)
+                };
+            }
+
+            hCtx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+            hCtx.lineWidth = 1;
+
+            for (let r = 0; r < rows; r++) {
+                hCtx.beginPath();
+                for (let c = 0; c < cols; c++) {
+                    const pt = distort(c * spacing, r * spacing);
+                    if (c === 0) hCtx.moveTo(pt.x, pt.y);
+                    else hCtx.lineTo(pt.x, pt.y);
+                }
+                hCtx.stroke();
+            }
+
+            for (let c = 0; c < cols; c++) {
+                hCtx.beginPath();
+                for (let r = 0; r < rows; r++) {
+                    const pt = distort(c * spacing, r * spacing);
+                    if (r === 0) hCtx.moveTo(pt.x, pt.y);
+                    else hCtx.lineTo(pt.x, pt.y);
+                }
+                hCtx.stroke();
+            }
+
+            const grad = hCtx.createRadialGradient(massX, massY, 4, massX, massY, 135);
+            grad.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
+            grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.1)');
+            grad.addColorStop(1, 'rgba(6, 9, 19, 0)');
+            hCtx.fillStyle = grad;
+            hCtx.beginPath();
+            hCtx.arc(massX, massY, 135, 0, Math.PI * 2);
+            hCtx.fill();
+
+            requestAnimationFrame(animateHero);
+        }
+        animateHero();
+
+        /* =========================================================
+           3. SYMULACJA I: ORBITA I PRECESJA RELATYWISTYCZNA
+           ========================================================= */
+        const orbitCanvas = document.getElementById('orbitCanvas');
+        const oCtx = orbitCanvas.getContext('2d');
+
+        const massSlider = document.getElementById('massSlider');
+        const velSlider = document.getElementById('velSlider');
+        const relSlider = document.getElementById('relSlider');
+        const showVectorsCb = document.getElementById('showVectors');
+        const showGridCb = document.getElementById('showGrid');
+
+        let orbitRunning = true;
+        let planet = { x: 0, y: -155, vx: 0, vy: 0, trail: [] };
+        let collapsed = false;
+
+        function resetOrbit() {
+            const M = parseFloat(massSlider.value);
+            const vMult = parseFloat(velSlider.value);
+            const r0 = 155;
+            const GM = 1600 * M;
+            const vCirc = Math.sqrt(GM / r0);
+
+            planet = {
+                x: 0,
+                y: -r0,
+                vx: vCirc * vMult,
+                vy: 0,
+                trail: []
+            };
+            collapsed = false;
+            document.getElementById('telStatus').textContent = 'Stabilna';
+            document.getElementById('telStatus').style.color = 'var(--success)';
+        }
+
+        function drawVectorArrow(ctx, x1, y1, x2, y2, color, label) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 4) return;
+            const angle = Math.atan2(dy, dx);
+            const head = 8;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText(label, x2 + 6, y2 - 6);
+            }
+            ctx.restore();
+        }
+
+        function updateAndDrawOrbit() {
+            const W = orbitCanvas.width;
+            const H = orbitCanvas.height;
+            const cx = W / 2;
+            const cy = H / 2;
+
+            const M = parseFloat(massSlider.value);
+            const relFactor = parseFloat(relSlider.value) / 100;
+            const GM = 1600 * M;
+            const rs = 14 * M;
+
+            if (orbitRunning && !collapsed) {
+                const subSteps = 6;
+                const dt = 0.04;
+                for (let s = 0; s < subSteps; s++) {
+                    const r = Math.hypot(planet.x, planet.y);
+                    if (r <= rs) {
+                        collapsed = true;
+                        document.getElementById('telStatus').textContent = 'Przekroczono horyzont!';
+                        document.getElementById('telStatus').style.color = 'var(--danger)';
+                        break;
+                    }
+                    if (r > 650) {
+                        document.getElementById('telStatus').textContent = 'Ucieczka hiperboliczna';
+                        document.getElementById('telStatus').style.color = 'var(--accent)';
+                    }
+
+                    const L = Math.abs(planet.x * planet.vy - planet.y * planet.vx);
+                    const relTerm = relFactor * (3 * GM * L * L) / (15000 * Math.pow(r, 4));
+                    const aMag = (GM / (r * r)) + relTerm;
+
+                    const ax = -aMag * (planet.x / r);
+                    const ay = -aMag * (planet.y / r);
+
+                    planet.vx += ax * dt;
+                    planet.vy += ay * dt;
+                    planet.x += planet.vx * dt;
+                    planet.y += planet.vy * dt;
+                }
+
+                planet.trail.push({ x: planet.x, y: planet.y });
+                if (planet.trail.length > 520) planet.trail.shift();
+            }
+
+            oCtx.clearRect(0, 0, W, H);
+
+            if (showGridCb.checked) {
+                oCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+                oCtx.lineWidth = 1;
+                const step = 32;
+                for (let gx = 0; gx <= W; gx += step) {
+                    oCtx.beginPath();
+                    for (let gy = 0; gy <= H; gy += 16) {
+                        const dx = cx - gx;
+                        const dy = cy - gy;
+                        const d = Math.hypot(dx, dy);
+                        const pull = (M * 1400) / (d + 45);
+                        const px = gx + (dx / (d + 1)) * Math.min(pull, d * 0.6);
+                        const py = gy + (dy / (d + 1)) * Math.min(pull, d * 0.6);
+                        if (gy === 0) oCtx.moveTo(px, py);
+                        else oCtx.lineTo(px, py);
+                    }
+                    oCtx.stroke();
+                }
+                for (let gy = 0; gy <= H; gy += step) {
+                    oCtx.beginPath();
+                    for (let gx = 0; gx <= W; gx += 16) {
+                        const dx = cx - gx;
+                        const dy = cy - gy;
+                        const d = Math.hypot(dx, dy);
+                        const pull = (M * 1400) / (d + 45);
+                        const px = gx + (dx / (d + 1)) * Math.min(pull, d * 0.6);
+                        const py = gy + (dy / (d + 1)) * Math.min(pull, d * 0.6);
+                        if (gx === 0) oCtx.moveTo(px, py);
+                        else oCtx.lineTo(px, py);
+                    }
+                    oCtx.stroke();
+                }
+            }
+
+            oCtx.save();
+            oCtx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+            oCtx.setLineDash([4, 4]);
+            oCtx.beginPath();
+            oCtx.arc(cx, cy, rs, 0, Math.PI * 2);
+            oCtx.stroke();
+            oCtx.restore();
+
+            const starGrad = oCtx.createRadialGradient(cx, cy, 2, cx, cy, 14 + M * 4);
+            starGrad.addColorStop(0, '#fffbeb');
+            starGrad.addColorStop(0.4, '#f59e0b');
+            starGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            oCtx.fillStyle = starGrad;
+            oCtx.beginPath();
+            oCtx.arc(cx, cy, 14 + M * 4, 0, Math.PI * 2);
+            oCtx.fill();
+
+            if (planet.trail.length > 1) {
+                oCtx.strokeStyle = 'rgba(129, 140, 248, 0.75)';
+                oCtx.lineWidth = 2;
+                oCtx.beginPath();
+                planet.trail.forEach((p, idx) => {
+                    if (idx === 0) oCtx.moveTo(cx + p.x, cy + p.y);
+                    else oCtx.lineTo(cx + p.x, cy + p.y);
+                });
+                oCtx.stroke();
+            }
+
+            const px = cx + planet.x;
+            const py = cy + planet.y;
+            const rCurr = Math.hypot(planet.x, planet.y);
+
+            if (showVectorsCb.checked && !collapsed) {
+                drawVectorArrow(oCtx, px, py, px + planet.vx * 11, py + planet.vy * 11, '#38bdf8', 'v');
+                const aMag = GM / (rCurr * rCurr);
+                const ax = -aMag * (planet.x / rCurr);
+                const ay = -aMag * (planet.y / rCurr);
+                drawVectorArrow(oCtx, px, py, px + ax * 420, py + ay * 420, '#ef4444', 'a');
+            }
+
+            oCtx.fillStyle = '#38bdf8';
+            oCtx.beginPath();
+            oCtx.arc(px, py, 6, 0, Math.PI * 2);
+            oCtx.fill();
+
+            const speedVal = Math.hypot(planet.vx, planet.vy);
+            document.getElementById('telDist').textContent = (rCurr * 0.97).toFixed(1) + ' mln km';
+            document.getElementById('telSpeed').textContent = (speedVal * 7.2).toFixed(1) + ' km/s';
+            document.getElementById('telRs').textContent = (2.95 * M).toFixed(2) + ' km';
+
+            requestAnimationFrame(updateAndDrawOrbit);
+        }
+
+        [massSlider, velSlider, relSlider].forEach(sl => {
+            sl.addEventListener('input', () => {
+                document.getElementById('massVal').textContent = parseFloat(massSlider.value).toFixed(1);
+                document.getElementById('velVal').textContent = parseFloat(velSlider.value).toFixed(2);
+                document.getElementById('relVal').textContent = relSlider.value;
+                resetOrbit();
+            });
+        });
+
+        document.getElementById('orbitStart').addEventListener('click', () => { orbitRunning = true; });
+        document.getElementById('orbitPause').addEventListener('click', () => { orbitRunning = false; });
+        document.getElementById('orbitReset').addEventListener('click', () => { resetOrbit(); orbitRunning = true; });
+
+        resetOrbit();
+        updateAndDrawOrbit();
+
+        /* =========================================================
+           4. SYMULACJA II: ZDERZENIE CZARNYCH DZIER I FALE LIGO
+           ========================================================= */
+        const gwCanvas = document.getElementById('gwCanvas');
+        const gCtx = gwCanvas.getContext('2d');
+        const bh1Slider = document.getElementById('bh1Slider');
+        const bh2Slider = document.getElementById('bh2Slider');
+        const gwSpeedSlider = document.getElementById('gwSpeedSlider');
+
+        let gwState = {
+            sep: 125,
+            angle: 0,
+            merged: false,
+            ringdownTime: 0,
+            paused: false,
+            waveform: new Array(240).fill(0)
+        };
+
+        function resetGW() {
+            gwState.sep = 125;
+            gwState.angle = 0;
+            gwState.merged = false;
+            gwState.ringdownTime = 0;
+            gwState.waveform.fill(0);
+            document.getElementById('gwPhase').textContent = 'Zacieśnianie (Inspiral)';
+            document.getElementById('gwPhase').style.color = 'var(--primary)';
+        }
+
+        function updateGWStats() {
+            const m1 = parseFloat(bh1Slider.value);
+            const m2 = parseFloat(bh2Slider.value);
+            document.getElementById('bh1Val').textContent = m1;
+            document.getElementById('bh2Val').textContent = m2;
+            document.getElementById('gwSpeedVal').textContent = parseFloat(gwSpeedSlider.value).toFixed(1);
+
+            const total = m1 + m2;
+            const radiated = (m1 * m2 / total) * 0.19; // ok. 4-5% masy całkowitej zamienione w energię fal
+            document.getElementById('gwFinalMass').innerHTML = (total - radiated).toFixed(1) + ' M<sub>&#9737;</sub>';
+            document.getElementById('gwEnergy').innerHTML = radiated.toFixed(1) + ' M<sub>&#9737;</sub>c&sup2;';
+        }
+
+        [bh1Slider, bh2Slider, gwSpeedSlider].forEach(sl => {
+            sl.addEventListener('input', updateGWStats);
+        });
+
+        document.getElementById('gwReplay').addEventListener('click', () => {
+            gwState.paused = false;
+            resetGW();
+        });
+        document.getElementById('gwPause').addEventListener('click', () => {
+            gwState.paused = !gwState.paused;
+        });
+
+        function animateGW() {
+            const W = gwCanvas.width;
+            const H = gwCanvas.height;
+            const simH = 340; // Górna część na wizualizację fal, dolna (130px) na oscyloskop LIGO
+            const cx = W / 2;
+            const cy = simH / 2;
+
+            const m1 = parseFloat(bh1Slider.value);
+            const m2 = parseFloat(bh2Slider.value);
+            const speedMult = parseFloat(gwSpeedSlider.value);
+            const totalMass = m1 + m2;
+
+            if (!gwState.paused) {
+                if (!gwState.merged) {
+                    // Prawo Keplera + utrata energii przez promieniowanie kwadrupolowe
+                    const omega = 0.035 * Math.sqrt(totalMass / 65) * Math.pow(125 / Math.max(gwState.sep, 18), 1.5) * speedMult;
+                    gwState.angle += omega;
+
+                    const decay = 0.14 * (m1 * m2 / 1000) * Math.pow(125 / Math.max(gwState.sep, 20), 2.1) * speedMult;
+                    gwState.sep -= decay;
+
+                    const freqHz = Math.round(25 + Math.pow(125 / Math.max(gwState.sep, 18), 1.6) * 28);
+                    document.getElementById('gwFreq').textContent = Math.min(freqHz, 320) + ' Hz';
+
+                    const amp = Math.min(1.0, Math.pow(125 / Math.max(gwState.sep, 18), 1.15) * 0.22);
+                    const strain = amp * Math.cos(gwState.angle * 2);
+                    gwState.waveform.push(strain);
+                    gwState.waveform.shift();
+
+                    if (gwState.sep <= 16) {
+                        gwState.merged = true;
+                        gwState.ringdownTime = 0;
+                        document.getElementById('gwPhase').textContent = 'Zderzenie i wygaszanie!';
+                        document.getElementById('gwPhase').style.color = 'var(--accent)';
+                    }
+                } else {
+                    gwState.ringdownTime += 0.06 * speedMult;
+                    const damped = Math.exp(-gwState.ringdownTime * 1.4) * Math.cos(gwState.ringdownTime * 14);
+                    gwState.waveform.push(damped);
+                    gwState.waveform.shift();
+                    document.getElementById('gwFreq').textContent = '250 Hz (Ringdown)';
+                }
+            }
+
+            gCtx.clearRect(0, 0, W, H);
+
+            // Rysowanie rozchodzących się fal grawitacyjnych (kwadrupolowych zmarszczek)
+            const waveCount = 14;
+            for (let i = 1; i <= waveCount; i++) {
+                const baseR = i * 26;
+                const phaseOffset = gwState.merged ? gwState.ringdownTime * 8 : gwState.angle * 2;
+                const amp = gwState.merged
+                    ? Math.max(0, 14 * Math.exp(-gwState.ringdownTime * 0.9))
+                    : Math.min(16, (130 / Math.max(gwState.sep, 18)) * 3.2);
+
+                gCtx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0.04, 0.32 - i * 0.02)})`;
+                gCtx.lineWidth = 1.5;
+                gCtx.beginPath();
+                for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.12) {
+                    // Kwadrupolowa deformacja cos(2*a - phase)
+                    const ripple = amp * Math.cos(2 * a - phaseOffset + i * 0.65);
+                    const r = baseR + ripple;
+                    const px = cx + r * Math.cos(a);
+                    const py = cy + r * Math.sin(a) * 0.78; // lekka perspektywa 3D
+                    if (a === 0) gCtx.moveTo(px, py);
+                    else gCtx.lineTo(px, py);
+                }
+                gCtx.closePath();
+                gCtx.stroke();
+            }
+
+            // Rysowanie czarnych dziur (przed lub po połączeniu)
+            if (!gwState.merged) {
+                const r1 = gwState.sep * (m2 / totalMass);
+                const r2 = gwState.sep * (m1 / totalMass);
+
+                const x1 = cx + r1 * Math.cos(gwState.angle);
+                const y1 = cy + r1 * Math.sin(gwState.angle) * 0.78;
+
+                const x2 = cx - r2 * Math.cos(gwState.angle);
+                const y2 = cy - r2 * Math.sin(gwState.angle) * 0.78;
+
+                drawSingleBH(gCtx, x1, y1, 8 + m1 * 0.22);
+                drawSingleBH(gCtx, x2, y2, 8 + m2 * 0.22);
+            } else {
+                const pulse = 1 + 0.18 * Math.exp(-gwState.ringdownTime * 1.5) * Math.cos(gwState.ringdownTime * 16);
+                drawSingleBH(gCtx, cx, cy, (12 + totalMass * 0.18) * pulse);
+            }
+
+            // Dolny panel: Oscyloskop detektora LIGO
+            gCtx.fillStyle = '#070b19';
+            gCtx.fillRect(0, simH, W, H - simH);
+            gCtx.strokeStyle = 'rgba(99, 132, 255, 0.3)';
+            gCtx.beginPath();
+            gCtx.moveTo(0, simH);
+            gCtx.lineTo(W, simH);
+            gCtx.stroke();
+
+            const oscMid = simH + (H - simH) / 2;
+            gCtx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+            gCtx.lineWidth = 2.2;
+            gCtx.beginPath();
+            gwState.waveform.forEach((val, idx) => {
+                const wx = (idx / (gwState.waveform.length - 1)) * W;
+                const wy = oscMid - val * 46;
+                if (idx === 0) gCtx.moveTo(wx, wy);
+                else gCtx.lineTo(wx, wy);
+            });
+            gCtx.stroke();
+
+            gCtx.fillStyle = '#94a3b8';
+            gCtx.font = '11px monospace';
+            gCtx.fillText('DETEKTOR LIGO // ODKSZTAŁCENIE CZASOPRZESTRZENI h(t)', 14, simH + 18);
+
+            requestAnimationFrame(animateGW);
+        }
+
+        function drawSingleBH(ctx, x, y, radius) {
+            const glow = ctx.createRadialGradient(x, y, radius * 0.7, x, y, radius * 2.1);
+            glow.addColorStop(0, 'rgba(245, 158, 11, 0.85)');
+            glow.addColorStop(0.45, 'rgba(56, 189, 248, 0.35)');
+            glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, radius * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        updateGWStats();
+        animateGW();
+
+        /* =========================================================
+           5. SYMULACJA III: CZARNA DZIURA Z DYSKIEM AKRECYJNYM
+           ========================================================= */
+        const bhCanvas = document.getElementById('bhCanvas');
+        const bCtx = bhCanvas.getContext('2d');
+        const bhTiltSlider = document.getElementById('bhTiltSlider');
+        const bhSpinSlider = document.getElementById('bhSpinSlider');
+        const bhDopplerSlider = document.getElementById('bhDopplerSlider');
+
+        let bhParticles = [];
+        for (let i = 0; i < 240; i++) {
+            bhParticles.push({
+                r: 72 + Math.random() * 145,
+                angle: Math.random() * Math.PI * 2,
+                speed: 0.015 + Math.random() * 0.02,
+                size: 1.2 + Math.random() * 2.2
+            });
+        }
+
+        function animateBlackHole() {
+            const W = bhCanvas.width;
+            const H = bhCanvas.height;
+            const cx = W / 2;
+            const cy = H / 2;
+
+            const tiltDeg = parseFloat(bhTiltSlider.value);
+            const spinMult = parseFloat(bhSpinSlider.value);
+            const dopplerStrength = parseFloat(bhDopplerSlider.value) / 100;
+
+            document.getElementById('bhTiltVal').textContent = tiltDeg;
+            document.getElementById('bhSpinVal').textContent = spinMult.toFixed(1);
+            document.getElementById('bhDopplerVal').textContent = bhDopplerSlider.value;
+
+            const tiltRad = (tiltDeg * Math.PI) / 180;
+            const sinTilt = Math.sin(tiltRad);
+            const shadowR = 54;
+
+            bCtx.clearRect(0, 0, W, H);
+
+            // Tło gwiazd
+            bCtx.fillStyle = 'rgba(255,255,255,0.3)';
+            for (let i = 0; i < 40; i++) {
+                bCtx.fillRect((i * 191) % W, (i * 83) % H, 1.5, 1.5);
+            }
+
+            // 1. Zakrzywione obrazy TYLNEJ części dysku (łuk górny i dolny nad/pod cieniem)
+            for (let ring = 0; ring < 14; ring++) {
+                const r = shadowR + 12 + ring * 9;
+                const lensR = shadowR + 6 + ring * 5.2 * (1 - sinTilt * 0.35);
+
+                // Górny łuk soczewkowany (światło zza czarnej dziury ugięte górą)
+                const gradTop = bCtx.createLinearGradient(cx - lensR, cy, cx + lensR, cy);
+                gradTop.addColorStop(0, `rgba(255, 245, 210, ${0.45 + dopplerStrength * 0.45})`);
+                gradTop.addColorStop(0.5, 'rgba(245, 158, 11, 0.5)');
+                gradTop.addColorStop(1, `rgba(180, 60, 10, ${0.45 - dopplerStrength * 0.3})`);
+
+                bCtx.strokeStyle = gradTop;
+                bCtx.lineWidth = 4;
+                bCtx.beginPath();
+                bCtx.arc(cx, cy, lensR, Math.PI, Math.PI * 2);
+                bCtx.stroke();
+
+                // Dolny łuk soczewkowany (światło zza czarnej dziury ugięte dołem)
+                bCtx.strokeStyle = gradTop;
+                bCtx.lineWidth = 3;
+                bCtx.beginPath();
+                bCtx.arc(cx, cy, lensR * 0.94, 0, Math.PI);
+                bCtx.stroke();
+            }
+
+            // Aktualizacja cząstek dysku
+            bhParticles.forEach(p => {
+                p.angle += p.speed * spinMult * (110 / p.r);
+            });
+
+            // 2. Tylna połowa dysku głównego (za czarną dziurą)
+            bhParticles.forEach(p => {
+                const sinA = Math.sin(p.angle);
+                if (sinA < 0) {
+                    const cosA = Math.cos(p.angle);
+                    const px = cx + p.r * cosA;
+                    const py = cy + p.r * sinA * sinTilt;
+                    const doppler = 1 - cosA * 0.65 * dopplerStrength;
+                    bCtx.fillStyle = `rgba(251, 191, 36, ${Math.min(0.95, 0.45 * doppler)})`;
+                    bCtx.beginPath();
+                    bCtx.arc(px, py, p.size, 0, Math.PI * 2);
+                    bCtx.fill();
+                }
+            });
+
+            // 3. Cień Czarnej Dziury i Pierścień Fotonowy
+            const photonGlow = bCtx.createRadialGradient(cx, cy, shadowR * 0.92, cx, cy, shadowR * 1.25);
+            photonGlow.addColorStop(0, '#000000');
+            photonGlow.addColorStop(0.35, '#fffbeb');
+            photonGlow.addColorStop(0.65, 'rgba(245, 158, 11, 0.65)');
+            photonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            bCtx.fillStyle = photonGlow;
+            bCtx.beginPath();
+            bCtx.arc(cx, cy, shadowR * 1.25, 0, Math.PI * 2);
+            bCtx.fill();
+
+            bCtx.fillStyle = '#000000';
+            bCtx.beginPath();
+            bCtx.arc(cx, cy, shadowR, 0, Math.PI * 2);
+            bCtx.fill();
+
+            // 4. Przednia połowa dysku akrecyjnego (przechodząca przed cieniem)
+            for (let ring = 0; ring < 16; ring++) {
+                const r = shadowR + 14 + ring * 8.5;
+                const gradFront = bCtx.createLinearGradient(cx - r, cy, cx + r, cy);
+                gradFront.addColorStop(0, `rgba(255, 251, 235, ${0.55 + dopplerStrength * 0.42})`);
+                gradFront.addColorStop(0.45, 'rgba(245, 158, 11, 0.65)');
+                gradFront.addColorStop(1, `rgba(153, 27, 27, ${0.5 - dopplerStrength * 0.35})`);
+
+                bCtx.strokeStyle = gradFront;
+                bCtx.lineWidth = 4.5;
+                bCtx.beginPath();
+                bCtx.ellipse(cx, cy, r, r * sinTilt, 0, 0, Math.PI);
+                bCtx.stroke();
+            }
+
+            bhParticles.forEach(p => {
+                const sinA = Math.sin(p.angle);
+                if (sinA >= 0) {
+                    const cosA = Math.cos(p.angle);
+                    const px = cx + p.r * cosA;
+                    const py = cy + p.r * sinA * sinTilt;
+                    const doppler = 1 - cosA * 0.75 * dopplerStrength;
+                    bCtx.fillStyle = cosA < 0
+                        ? `rgba(255, 255, 255, ${Math.min(1, 0.6 * doppler)})`
+                        : `rgba(234, 88, 12, ${Math.max(0.15, 0.55 * doppler)})`;
+                    bCtx.beginPath();
+                    bCtx.arc(px, py, p.size * 1.15, 0, Math.PI * 2);
+                    bCtx.fill();
+                }
+            });
+
+            requestAnimationFrame(animateBlackHole);
+        }
+        animateBlackHole();
+
+        /* =========================================================
+           6. SYMULACJA IV: DYLATACJA CZASU
+           ========================================================= */
+        const distRsSlider = document.getElementById('distRsSlider');
+        const dilationCanvas = document.getElementById('dilationCanvas');
+        const dCtx = dilationCanvas.getContext('2d');
+
+        let earthSeconds = 0;
+        let shipSeconds = 0;
+        let lastClockTime = performance.now();
+
+        function formatClock(sec) {
+            const mins = Math.floor(sec / 60).toString().padStart(2, '0');
+            const rem = (sec % 60).toFixed(1).padStart(4, '0');
+            return `${mins}:${rem}`;
+        }
+
+        function drawDilationChart(currentRatio) {
+            const W = dilationCanvas.width;
+            const H = dilationCanvas.height;
+            const padL = 50, padB = 38, padT = 25, padR = 25;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            dCtx.clearRect(0, 0, W, H);
+
+            dCtx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            dCtx.lineWidth = 1;
+            dCtx.fillStyle = '#94a3b8';
+            dCtx.font = '11px monospace';
+
+            for (let i = 0; i <= 5; i++) {
+                const y = padT + (plotH * i) / 5;
+                dCtx.beginPath();
+                dCtx.moveTo(padL, y);
+                dCtx.lineTo(W - padR, y);
+                dCtx.stroke();
+                dCtx.fillText((1 - i * 0.2).toFixed(1), 15, y + 4);
+            }
+
+            dCtx.strokeStyle = '#38bdf8';
+            dCtx.lineWidth = 3;
+            dCtx.beginPath();
+            for (let x = 1.0; x <= 15.0; x += 0.1) {
+                const factor = Math.sqrt(Math.max(0, 1 - 1 / x));
+                const px = padL + ((x - 1) / 14) * plotW;
+                const py = padT + (1 - factor) * plotH;
+                if (x === 1.0) dCtx.moveTo(px, py);
+                else dCtx.lineTo(px, py);
+            }
+            dCtx.stroke();
+
+            const factorCurr = Math.sqrt(1 - 1 / currentRatio);
+            const cx = padL + ((currentRatio - 1) / 14) * plotW;
+            const cy = padT + (1 - factorCurr) * plotH;
+
+            dCtx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+            dCtx.setLineDash([4, 4]);
+            dCtx.beginPath();
+            dCtx.moveTo(cx, padT + plotH);
+            dCtx.lineTo(cx, cy);
+            dCtx.lineTo(padL, cy);
+            dCtx.stroke();
+            dCtx.setLineDash([]);
+
+            dCtx.fillStyle = '#f59e0b';
+            dCtx.beginPath();
+            dCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+            dCtx.fill();
+
+            dCtx.fillStyle = '#cbd5e1';
+            dCtx.fillText('1.0 Rs (Horyzont)', padL, H - 12);
+            dCtx.fillText('15.0 Rs', W - 65, H - 12);
+        }
+
+        function updateDilation(now) {
+            const dt = (now - lastClockTime) / 1000;
+            lastClockTime = now;
+
+            const ratio = parseFloat(distRsSlider.value);
+            const factor = Math.sqrt(1 - 1 / ratio);
+
+            earthSeconds += dt;
+            shipSeconds += dt * factor;
+
+            document.getElementById('earthClock').textContent = formatClock(earthSeconds);
+            document.getElementById('shipClock').textContent = formatClock(shipSeconds);
+
+            requestAnimationFrame(updateDilation);
+        }
+
+        distRsSlider.addEventListener('input', () => {
+            const ratio = parseFloat(distRsSlider.value);
+            const factor = Math.sqrt(1 - 1 / ratio);
+            document.getElementById('distRsVal').textContent = ratio.toFixed(2);
+            document.getElementById('dilationFactor').textContent = factor.toFixed(4);
+
+            const earthMins = Math.round(60 / factor);
+            const h = Math.floor(earthMins / 60);
+            const m = earthMins % 60;
+            document.getElementById('dilationDesc').textContent =
+                `1 godzina na pokładzie statku odpowiada ${h} godz. ${m} min na Ziemi.`;
+
+            drawDilationChart(ratio);
+        });
+
+        drawDilationChart(2.50);
+        requestAnimationFrame(updateDilation);
+
+        /* =========================================================
+           7. SYMULACJA V: SOCZEWKOWANIE GRAWITACYJNE
+           ========================================================= */
+        const lensCanvas = document.getElementById('lensCanvas');
+        const lCtx = lensCanvas.getContext('2d');
+        const lensMassSlider = document.getElementById('lensMassSlider');
+        const lensOffsetSlider = document.getElementById('lensOffsetSlider');
+
+        function renderLensing() {
+            const W = lensCanvas.width;
+            const H = lensCanvas.height;
+            const cx = W / 2;
+            const cy = H / 2;
+
+            const mass = parseFloat(lensMassSlider.value);
+            const offset = parseFloat(lensOffsetSlider.value);
+
+            document.getElementById('lensMassVal').textContent = mass;
+            document.getElementById('lensOffsetVal').textContent = offset;
+
+            lCtx.clearRect(0, 0, W, H);
+
+            lCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            for (let i = 0; i < 45; i++) {
+                const sx = (i * 173) % W;
+                const sy = (i * 97) % H;
+                lCtx.fillRect(sx, sy, 1.5, 1.5);
+            }
+
+            const srcX = cx + offset;
+            const srcY = cy - offset * 0.4;
+            const thetaE = Math.sqrt(mass) * 9.5;
+
+            if (thetaE > 2) {
+                const beta = Math.hypot(offset, offset * 0.4);
+                const angle = Math.atan2(-offset * 0.4, offset);
+
+                if (beta < 4) {
+                    lCtx.save();
+                    lCtx.strokeStyle = '#38bdf8';
+                    lCtx.lineWidth = 6;
+                    lCtx.shadowColor = '#38bdf8';
+                    lCtx.shadowBlur = 18;
+                    lCtx.beginPath();
+                    lCtx.arc(cx, cy, thetaE, 0, Math.PI * 2);
+                    lCtx.stroke();
+                    lCtx.restore();
+                } else {
+                    const thetaPlus = 0.5 * (beta + Math.sqrt(beta * beta + 4 * thetaE * thetaE));
+                    const thetaMinus = 0.5 * (Math.sqrt(beta * beta + 4 * thetaE * thetaE) - beta);
+                    const arcSpan = Math.max(0.25, Math.min(1.35, thetaE / (beta * 1.4)));
+
+                    lCtx.save();
+                    lCtx.strokeStyle = '#38bdf8';
+                    lCtx.lineWidth = 5.5;
+                    lCtx.lineCap = 'round';
+                    lCtx.shadowColor = '#38bdf8';
+                    lCtx.shadowBlur = 14;
+
+                    lCtx.beginPath();
+                    lCtx.arc(cx, cy, thetaPlus, angle - arcSpan, angle + arcSpan);
+                    lCtx.stroke();
+
+                    lCtx.beginPath();
+                    lCtx.arc(cx, cy, thetaMinus, angle + Math.PI - arcSpan * 0.8, angle + Math.PI + arcSpan * 0.8);
+                    lCtx.stroke();
+                    lCtx.restore();
+                }
+            } else {
+                lCtx.fillStyle = '#38bdf8';
+                lCtx.beginPath();
+                lCtx.arc(srcX, srcY, 6, 0, Math.PI * 2);
+                lCtx.fill();
+            }
+
+            const galRadius = 10 + mass * 0.25;
+            const galGrad = lCtx.createRadialGradient(cx, cy, 2, cx, cy, galRadius * 1.8);
+            galGrad.addColorStop(0, '#fef3c7');
+            galGrad.addColorStop(0.4, '#f59e0b');
+            galGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            lCtx.fillStyle = galGrad;
+            lCtx.beginPath();
+            lCtx.arc(cx, cy, galRadius * 1.8, 0, Math.PI * 2);
+            lCtx.fill();
+        }
+
+        lensMassSlider.addEventListener('input', renderLensing);
+        lensOffsetSlider.addEventListener('input', renderLensing);
+        renderLensing();
+    </script>
+</body>
+</html>
